@@ -1,0 +1,15 @@
+# Configuración de Cloudflare Pages (no es un Worker).
+name = "elencargo"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-04"
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "LIMITS"
+id = "00000000000000000000000000000000" # se reemplaza por el id real al publicar
+
+[vars]
+DAILY_NEURON_CAP = "9000"
+PER_IP_DAILY_CALLS = "30"

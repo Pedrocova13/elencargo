@@ -1,0 +1,3 @@
+# Llave secreta de PRUEBA pública de Turnstile (siempre aprueba). La real se carga con:
+#   npx wrangler pages secret put TURNSTILE_SECRET --project-name elencargo
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA

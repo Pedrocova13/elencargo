@@ -1,0 +1,13 @@
+{
+  "name": "elencargo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "build": "node scripts/build.mjs",
+    "dev": "npm run build && wrangler pages dev dist --port 8788"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}
