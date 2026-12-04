@@ -40,3 +40,10 @@ test('replaceSection changes one section and leaves the others intact', () => {
   for (const i of [0, 1, 3, 4]) assert.equal(out[i], objs[i]);
   assert.deepEqual(objs, s);
 });
+
+test('headings inside code blocks are left alone', () => {
+  const body = 'Plantilla:\n```markdown\n## 1. Apertura\ntexto\n```\nfin';
+  assert.equal(normalizeSection(body), body);
+  const sections = ['a', 'b', 'c', 'd', body];
+  assert.deepEqual(parseSections(assemble(sections, 'es')), { ok: true, sections });
+});
