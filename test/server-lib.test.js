@@ -63,10 +63,10 @@ test('recordUsage adds neurons and one call', async () => {
   assert.equal(kv.m.get('ip:2026-12-04:h'), '2');
 });
 
-test('signed pass is valid for 30 minutes and rejects tampering', async () => {
+test('signed pass is valid for 3 hours and rejects tampering', async () => {
   const t = await signPass('sec', 0);
-  assert.equal(await verifyPass('sec', t, 29 * 60e3), true);
-  assert.equal(await verifyPass('sec', t, 31 * 60e3), false);
+  assert.equal(await verifyPass('sec', t, 179 * 60e3), true);
+  assert.equal(await verifyPass('sec', t, 181 * 60e3), false);
   assert.equal(await verifyPass('otro', t, 0), false);
   const [exp, sig] = t.split('.');
   assert.equal(await verifyPass('sec', `${Number(exp) + 999999}.${sig}`, 0), false);

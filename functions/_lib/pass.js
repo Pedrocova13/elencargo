@@ -1,5 +1,5 @@
-// Pase firmado (HMAC-SHA256) que autoriza las llamadas de sección tras pasar Turnstile. Dura 30 minutos.
-const TTL_MS = 30 * 60e3;
+// Pase firmado (HMAC-SHA256) que autoriza las llamadas de sección tras pasar Turnstile. Dura 3 horas; el límite por persona sigue aplicando.
+const TTL_MS = 3 * 60 * 60e3;
 const enc = new TextEncoder();
 const key = (secret) => crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

@@ -1,3 +1,152 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><title>Encargo</title><link rel="stylesheet" href="/styles.css"></head>
-<body><div class="cf-turnstile" data-sitekey="__TURNSTILE_SITEKEY__"></div></body></html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Encargo: prompts largos y detallados para cualquier IA</title>
+  <meta name="description" content="Escribe lo que quieres que haga una IA y Encargo lo convierte en un prompt detallado de 1 a 8 páginas, con rol, contexto, instrucciones, restricciones y formato de salida. Gratis.">
+  <link rel="canonical" href="https://elencargo.pages.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Encargo: prompts largos y detallados para cualquier IA">
+  <meta property="og:description" content="Cuenta qué quieres que haga la IA. Encargo te hace unas preguntas y escribe un prompt de hasta 8 páginas.">
+  <meta property="og:url" content="https://elencargo.pages.dev/">
+  <meta property="og:locale" content="es_ES">
+  <meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/fonts/fonts.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script type="module" src="/src/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="bar">
+    <a class="brand" href="/" aria-label="Encargo, inicio">Encargo</a>
+    <button type="button" class="btn btn-quiet" id="open-history" aria-haspopup="dialog">Historial</button>
+  </header>
+
+  <main id="main">
+    <section class="step" id="step-compose" aria-labelledby="compose-title">
+      <h1 id="compose-title" tabindex="-1">Cuenta qué quieres que haga la IA</h1>
+      <p class="lede">Te hago unas preguntas breves y escribo un prompt completo: rol, contexto, instrucciones, restricciones y formato de salida.</p>
+
+      <form id="compose-form" novalidate>
+        <label class="label" for="pedido">Tu pedido</label>
+        <textarea id="pedido" name="pedido" rows="4" maxlength="2000" required aria-describedby="pedido-hint pedido-error"
+          placeholder="Ej.: quiero que la IA me ayude a escribir el discurso de graduación de mi curso, de 3 minutos, con humor y algo emotivo."></textarea>
+        <div class="field-foot">
+          <p class="hint" id="pedido-hint">Entre 10 y 2.000 caracteres. Mientras más concreto, mejor.</p>
+          <p class="count" id="pedido-count" aria-hidden="true">0 / 2.000</p>
+        </div>
+        <p class="error" id="pedido-error" hidden></p>
+
+        <fieldset class="templates">
+          <legend class="label">O parte de una plantilla</legend>
+          <div class="chips" id="templates"></div>
+        </fieldset>
+
+        <div class="options">
+          <fieldset class="option">
+            <legend class="label">Largo</legend>
+            <div class="segmented">
+              <label><input type="radio" name="pages" value="1"><span>1 pág.</span></label>
+              <label><input type="radio" name="pages" value="3"><span>3 pág.</span></label>
+              <label><input type="radio" name="pages" value="5" checked><span>5 pág.</span></label>
+              <label><input type="radio" name="pages" value="8"><span>8 pág.</span></label>
+            </div>
+          </fieldset>
+          <div class="option">
+            <label class="label" for="lang">Idioma del prompt</label>
+            <select id="lang" name="lang">
+              <option value="es" selected>Español</option>
+              <option value="en">Inglés</option>
+              <option value="pt">Portugués</option>
+              <option value="fr">Francés</option>
+              <option value="it">Italiano</option>
+              <option value="de">Alemán</option>
+            </select>
+          </div>
+          <div class="option option-wide">
+            <label class="label" for="tone">Tono <span class="optional">(opcional)</span></label>
+            <input id="tone" name="tone" type="text" maxlength="60" placeholder="Ej.: cercano, formal, motivador">
+          </div>
+        </div>
+
+        <p class="privacy">Tu texto va a la IA solo para escribir el prompt y no se guarda en el servidor. El historial queda en este navegador. <a href="/privacidad.html">Privacidad</a></p>
+
+        <div class="cf-turnstile" data-sitekey="__TURNSTILE_SITEKEY__" data-theme="auto" data-language="es" data-size="flexible"></div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" id="compose-submit">Preparar preguntas</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="step" id="step-questions" aria-labelledby="questions-title" hidden>
+      <h1 id="questions-title" tabindex="-1">Unas preguntas antes de escribir</h1>
+      <p class="lede">Responde las que quieras. Lo que dejes en blanco, la IA lo supone y lo dice en el prompt.</p>
+      <div class="notice" id="pages-notice" hidden></div>
+      <form id="questions-form" novalidate>
+        <ol class="questions" id="questions-list"></ol>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Escribir el prompt</button>
+          <button type="button" class="btn" id="skip-questions">Saltar preguntas</button>
+          <button type="button" class="btn btn-quiet" id="back-compose">Volver al pedido</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="step step-result" id="step-result" aria-labelledby="result-title" hidden>
+      <div class="result-head">
+        <h1 id="result-title" tabindex="-1">Tu prompt</h1>
+        <p class="tally" id="tally">0 palabras · 0 páginas</p>
+      </div>
+      <div class="toolbar" role="group" aria-label="Acciones del prompt">
+        <button type="button" class="btn btn-primary" data-act="copy-all">Copiar todo</button>
+        <button type="button" class="btn" data-act="txt">Descargar .txt</button>
+        <button type="button" class="btn" data-act="md">Descargar .md</button>
+        <button type="button" class="btn" data-act="print">Imprimir o PDF</button>
+        <button type="button" class="btn" data-act="tone" aria-expanded="false" aria-controls="tone-box">Cambiar tono</button>
+        <button type="button" class="btn btn-quiet" data-act="new">Nuevo pedido</button>
+      </div>
+      <form class="tone-box" id="tone-box" hidden>
+        <label class="label" for="tone-new">Nuevo tono</label>
+        <div class="inline">
+          <input id="tone-new" type="text" maxlength="60" placeholder="Ej.: más formal">
+          <button type="submit" class="btn btn-primary">Reescribir con este tono</button>
+        </div>
+        <p class="hint">Se reescriben las 5 secciones, una por una.</p>
+      </form>
+      <div class="notice" id="result-notice" role="alert" hidden></div>
+      <div class="doc">
+        <nav class="toc" aria-label="Secciones del prompt"><ol id="toc"></ol></nav>
+        <article class="prompt" id="prompt"></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Encargo usa una IA gratuita con un cupo diario compartido. <a href="/privacidad.html">Privacidad</a></p>
+  </footer>
+
+  <p class="sr-only" id="status" aria-live="polite"></p>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog class="drawer" id="history" aria-labelledby="history-title">
+    <div class="drawer-head">
+      <h2 id="history-title">Historial</h2>
+      <button type="button" class="btn btn-quiet" id="close-history">Cerrar</button>
+    </div>
+    <p class="hint">Se guarda solo en este navegador.</p>
+    <p class="notice" id="history-off" hidden>Este navegador no deja guardar el historial (modo privado o almacenamiento lleno).</p>
+    <label class="label" for="history-search">Buscar</label>
+    <input id="history-search" type="search" placeholder="Palabra del pedido o del prompt">
+    <ul class="history-list" id="history-list"></ul>
+    <p class="hint" id="history-empty" hidden>No hay prompts guardados.</p>
+    <button type="button" class="btn btn-danger" id="history-clear">Borrar todo</button>
+  </dialog>
+</body>
+</html>

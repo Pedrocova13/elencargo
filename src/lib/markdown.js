@@ -15,7 +15,7 @@ export function renderMarkdown(md) {
   let para = [];
   let list = null; // { tag, items }
   const flush = () => {
-    if (para.length) out.push(`<p>${para.map(inline).join('<br>')}</p>`), (para = []);
+    if (para.length) out.push(`<p>${para.map(inline).join(' ')}</p>`), (para = []);
     if (list) out.push(`<${list.tag}>${list.items.map((i) => `<li>${inline(i)}</li>`).join('')}</${list.tag}>`), (list = null);
   };
   for (let i = 0; i < lines.length; i++) {

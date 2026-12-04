@@ -52,7 +52,7 @@ test('section streams only the text and records the final neurons', async () => 
 
 test('section without a valid pass is 401 and never calls the model', async () => {
   assert.equal((await section(ctx(await sectionBody({ pass: '' })))).status, 401);
-  assert.equal((await section(ctx(await sectionBody({ pass: await signPass('sec', Date.now() - 31 * 60e3) })))).status, 401);
+  assert.equal((await section(ctx(await sectionBody({ pass: await signPass('sec', Date.now() - 181 * 60e3) })))).status, 401);
   assert.equal(calls.length, 0);
 });
 

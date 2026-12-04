@@ -22,5 +22,5 @@ test('renderMarkdown renders lists and code blocks', () => {
 });
 
 test('renderMarkdown wraps plain lines in paragraphs', () => {
-  assert.equal(renderMarkdown('hola\nmundo\n\notro'), '<p>hola<br>mundo</p><p>otro</p>');
+  assert.equal(renderMarkdown('hola\nmundo\n\notro'), '<p>hola mundo</p><p>otro</p>'); // salto simple = espacio, como en Markdown
 });
