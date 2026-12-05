@@ -5,6 +5,7 @@ import { onRequestPost as questions } from '../functions/api/questions.js';
 import { signPass, verifyPass } from '../functions/_lib/pass.js';
 import { readTextStream } from '../src/lib/sse.js';
 import { today } from '../functions/_lib/limits.js';
+import { resetAtUTC } from '../functions/_lib/http.js';
 
 // Formato real de Workers AI con gpt-oss-120b y stream:true (grabado el 2026-12-04, recortado).
 const chunk = (delta, neurons) => `data: ${JSON.stringify({ object: 'chat.completion.chunk', choices: [{ index: 0, delta }], usage: { neurons } })}\n\n`;
@@ -75,7 +76,7 @@ test('section reports a model error inside the stream', async () => {
 test('section maps the Workers AI daily allocation error to cupo_global', async () => {
   const e = env();
   e.AI.run = async () => { throw new Error('4006: you have used up your daily free allocation of 10,000 neurons'); };
-  await assert.rejects(readTextStream(await section(ctx(await sectionBody(), e)), () => {}), (err) => err.code === 'cupo_global');
+  await assert.rejects(readTextStream(await section(ctx(await sectionBody(), e)), () => {}), (err) => err.code === 'cupo_global' && err.resetAt === resetAtUTC(today()));
 });
 
 test('section rejects an invalid body with 400 and a message', async () => {
@@ -100,4 +101,14 @@ test('questions returns parsed questions and a valid pass', async () => {
   assert.equal(await verifyPass('sec', body.pass), true);
   await Promise.all(waits);
   assert.equal(Number(kv.m.get(`n:${today()}`)), 40);
+});
+
+test('questions sends the reset time when Workers AI runs out of neurons', async () => {
+  const e = env();
+  e.AI.run = async () => { throw new Error('4006: you have used up your daily free allocation of 10,000 neurons'); };
+  const res = await questions(ctx({ pedido: 'Un discurso de graduación', lang: 'es', pages: 5, turnstile: 'x' }, e));
+  assert.equal(res.status, 429);
+  const body = await res.json();
+  assert.equal(body.code, 'cupo_global');
+  assert.equal(body.resetAt, resetAtUTC(today()));
 });

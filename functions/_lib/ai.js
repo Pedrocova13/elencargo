@@ -1,5 +1,8 @@
 // Llamadas a Workers AI. Reenvía al navegador solo el texto (nunca el razonamiento) en un SSE propio.
 export const MODEL = '@cf/openai/gpt-oss-120b';
+import { resetAtUTC } from './http.js';
+import { today } from './limits.js';
+
 const enc = new TextEncoder();
 
 export const aiErrorCode = (e) => (/4006|daily free allocation|neurons/i.test(String(e?.message ?? e)) ? 'cupo_global' : 'modelo');
@@ -42,7 +45,8 @@ export function streamModel(env, messages, { onNeurons = () => {}, maxTokens = 6
         }
         send(c, finished ? { done: true } : { error: 'modelo' });
       } catch (e) {
-        send(c, { error: aiErrorCode(e) });
+        const code = aiErrorCode(e);
+        send(c, code === 'cupo_global' ? { error: code, resetAt: resetAtUTC(today()) } : { error: code });
       } finally {
         onNeurons(total ?? summed);
         c.close();

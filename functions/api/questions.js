@@ -1,7 +1,8 @@
 // POST /api/questions → { questions, maxPages, pass }
 import { guard } from '../_lib/guard.js';
 import { validateQuestionsBody } from '../_lib/validate.js';
-import { json, verifyTurnstile } from '../_lib/http.js';
+import { json, verifyTurnstile, resetAtUTC } from '../_lib/http.js';
+import { today } from '../_lib/limits.js';
 import { signPass } from '../_lib/pass.js';
 import { runModel, aiErrorCode } from '../_lib/ai.js';
 import { buildQuestionsMessages, parseQuestions } from '../_lib/meta-prompt.js';
@@ -22,7 +23,7 @@ export async function onRequestPost(context) {
   } catch (e) {
     const code = aiErrorCode(e);
     return code === 'cupo_global'
-      ? (await g.limited()) ?? json({ code, error: 'Se acabó el cupo gratis de hoy para toda la app.' }, 429)
+      ? (await g.limited()) ?? json({ code, error: 'Se acabó el cupo gratis de hoy para toda la app.', resetAt: resetAtUTC(today()) }, 429)
       : json({ code, error: 'La IA no respondió. Intenta de nuevo en un momento.' }, 502);
   }
 }

@@ -15,7 +15,7 @@ export async function readTextStream(response, onText) {
       const ev = JSON.parse(line);
       if (ev.error) {
         reader.cancel().catch(() => {});
-        throw Object.assign(new Error(ev.error), { code: ev.error });
+        throw Object.assign(new Error(ev.error), { code: ev.error, resetAt: ev.resetAt });
       }
       if (ev.done) return { text, complete: true };
       if (ev.t) onText((text += ev.t));
