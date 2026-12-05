@@ -53,7 +53,7 @@ export function initCompose({ onSubmit }) {
     e.preventDefault();
     const v = values();
     if (v.pedido.length < 10) {
-      showError('Cuéntame un poco más: el pedido necesita al menos 10 caracteres.');
+      showError('Escribe un poco más: el pedido necesita al menos 10 caracteres.');
       pedido.focus();
       return;
     }

@@ -9,7 +9,7 @@ const str = (v) => (typeof v === 'string' ? v.trim() : null);
 function common(b) {
   if (!b || typeof b !== 'object') return bad('Solicitud inválida.');
   const pedido = str(b.pedido);
-  if (!pedido || pedido.length < 10) return bad('Cuéntanos un poco más: el pedido necesita al menos 10 caracteres.');
+  if (!pedido || pedido.length < 10) return bad('Escribe un poco más: el pedido necesita al menos 10 caracteres.');
   if (pedido.length > 2000) return bad('El pedido es muy largo: máximo 2.000 caracteres.');
   if (!(b.lang in LANG_NAMES)) return bad('Idioma no disponible.');
   if (!PAGES.includes(b.pages)) return bad('El largo debe ser 1, 3, 5 u 8 páginas.');

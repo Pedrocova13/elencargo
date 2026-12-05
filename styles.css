@@ -57,7 +57,6 @@ body {
 ::selection { background: var(--select); color: var(--ink); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 a { color: var(--accent); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
 [hidden] { display: none !important; }
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
@@ -108,7 +107,6 @@ textarea:focus-visible, input:focus-visible, select:focus-visible {
   border: 1px solid var(--rule-strong); border-radius: 999px; padding: 0.6rem 0.95rem; min-height: 2.75rem; cursor: pointer;
   transition: background-color 0.15s, border-color 0.15s, transform 0.15s var(--ease);
 }
-.chip:hover { background: var(--accent-soft); border-color: var(--accent); }
 .chip:active { transform: translateY(1px); }
 .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
 
@@ -121,7 +119,6 @@ textarea:focus-visible, input:focus-visible, select:focus-visible {
 .segmented label + label span { border-left: 1px solid var(--rule-strong); }
 .segmented input:checked + span { background: var(--ink); color: var(--bg); }
 .segmented input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -4px; }
-.segmented label:hover input:not(:checked) + span { background: var(--accent-soft); }
 
 .privacy { color: var(--ink-2); font-size: 0.875rem; margin: 1.25rem 0 1rem; max-width: 62ch; }
 .cf-turnstile { min-height: 65px; }
@@ -134,13 +131,10 @@ textarea:focus-visible, input:focus-visible, select:focus-visible {
   cursor: pointer; white-space: nowrap;
   transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.12s var(--ease);
 }
-.btn:hover { background: var(--accent-soft); border-color: var(--accent); }
 .btn:active { transform: translateY(1px); }
 .btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.btn-primary:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn-quiet { border-color: transparent; }
 .btn-danger { color: var(--bad); }
-.btn-danger:hover { border-color: var(--bad); background: transparent; }
 .btn-sm { font-size: 0.875rem; padding: 0.55rem 0.75rem; min-height: 2.5rem; }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; transform: none; }
 .btn[aria-busy="true"] { cursor: progress; }
@@ -186,7 +180,6 @@ textarea:focus-visible, input:focus-visible, select:focus-visible {
   padding: 0.85rem 0.6rem; color: var(--ink-2); text-decoration: none; font-weight: 500; font-size: 0.9375rem;
   border-bottom: 2px solid transparent; margin-bottom: -1px;
 }
-.toc a:hover { color: var(--ink); }
 .toc a[aria-current="true"] { color: var(--ink); border-bottom-color: var(--accent); }
 .toc .words { display: none; }
 .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; flex: none; border: 1.5px solid var(--rule-strong); }
@@ -246,7 +239,6 @@ textarea:focus-visible, input:focus-visible, select:focus-visible {
 .history-open { all: unset; cursor: pointer; display: block; border-radius: 3px; }
 .history-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .history-open strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; }
-.history-open:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
 .history-meta { color: var(--ink-2); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
 #history-clear { align-self: flex-start; }
 @keyframes slide-in { from { transform: translateX(2rem); opacity: 0; } }
@@ -269,6 +261,18 @@ textarea:focus-visible, input:focus-visible, select:focus-visible {
   .step { margin-top: 1.5rem; }
   .sec-head h2 { font-size: 1.4375rem; }
   .sec-body { font-size: 1.0625rem; }
+}
+
+/* Hover solo con puntero real: en pantallas táctiles se queda pegado. */
+@media (hover: hover) {
+  a:hover { text-decoration-thickness: 2px; }
+  .chip:hover { background: var(--accent-soft); border-color: var(--accent); }
+  .segmented label:hover input:not(:checked) + span { background: var(--accent-soft); }
+  .btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn-danger:hover { border-color: var(--bad); background: transparent; }
+  .toc a:hover { color: var(--ink); }
+  .history-open:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
