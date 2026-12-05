@@ -4,7 +4,7 @@
 import { SECTION_TITLES } from '../../src/lib/sections.js';
 import { sectionTarget, countWords } from '../../src/lib/text.js';
 
-export const META_PROMPT_VERSION = '1.1.0';
+export const META_PROMPT_VERSION = '1.2.0';
 
 export const LANG_NAMES = { es: 'español', en: 'English', pt: 'português', fr: 'français', it: 'italiano', de: 'Deutsch' };
 
@@ -62,14 +62,14 @@ Subtítulos sugeridos (en ${LANG_NAMES[l]}): «Quién eres», «Tu criterio», �
 - Qué hacer si faltan datos y cómo marcar las suposiciones en la respuesta.
 - Casos borde: de 3 a 6 situaciones difíciles o poco comunes de este pedido, y cómo manejar cada una.
 - Ejemplos: 1 o 2 fragmentos cortos que muestren el estilo buscado y, si sirve, un contraejemplo de lo que no se quiere con una línea de por qué. Los ejemplos son del tema del pedido y no inventan datos del usuario (usa [Completar: …] donde haga falta).`,
-  (l) => `- Cómo debe verse la respuesta: estructura, partes con títulos, si va en tabla, lista, párrafos o código, y el largo aproximado de cada parte. Ese largo debe ser realista para todo lo que exige la plantilla y coincidir con la extensión fijada en las restricciones.
-- Una plantilla del formato dentro de un bloque de código (\`\`\`), con los títulos y los marcadores que la IA debe llenar.
+  (l) => `- Cómo debe verse la respuesta: estructura, partes con títulos, si va en tabla, lista, párrafos o código, y el largo aproximado de cada parte. Ese largo debe ser realista para todo lo que exige la plantilla y coincidir con la extensión fijada en las restricciones. Los largos de las partes deben sumar el total.
+- Una plantilla del formato dentro de un bloque de código (\`\`\`), con los títulos y los marcadores que la IA debe llenar. Si un bloque se repite (días, semanas, preguntas), muéstralo una sola vez e indica cuántas veces se repite.
 - Subtítulo «### ${QUALITY[l]}»: de 5 a 8 criterios comprobables con los que se juzgará la respuesta.
 - Subtítulo «### ${CHECKLIST[l]}»: casillas «- [ ]» que la IA revisa antes de entregar (estructura, datos, cálculos, tono, largo, suposiciones marcadas).
 - Subtítulo «### ${ASK_FIRST[l]}»: las preguntas concretas que la IA debe hacer antes de empezar si le falta información, y la orden de hacerlas primero y esperar la respuesta (o seguir con suposiciones marcadas si el usuario lo pide).`,
 ];
 
-function userData({ pedido, answers, skipped, lang, tone, pages, index, previousSections }) {
+function userData({ pedido, answers, skipped, lang, tone, index, previousSections }) {
   const title = SECTION_TITLES[lang][index];
   const answersTxt = skipped || !answers.length
     ? 'El usuario saltó las preguntas. Asume lo razonable y decláralo.'
@@ -81,7 +81,6 @@ ${pedido}
 ${answersTxt}
 
 # Ajustes
-- Largo total de este prompt: ${pages} páginas (~${pages * 500} palabras). Es el largo del prompt, no el de la respuesta que pedirá.
 - Tono del resultado que pedirá el prompt: ${tone || 'el que mejor sirva al objetivo y al destinatario'}.
 - Idioma del prompt: ${LANG_NAMES[lang]}.
 

@@ -1,6 +1,6 @@
 // Conteos y conversiones de texto. 1 página ≈ 500 palabras.
 export const WORDS_PER_PAGE = 500;
-export const SECTION_WEIGHTS = [0.12, 0.2, 0.25, 0.25, 0.18];
+export const SECTION_WEIGHTS = [0.11, 0.17, 0.24, 0.24, 0.24]; // ajustado tras las rondas de calidad: la sección 5 es la más cargada
 
 export const countWords = (s) => (s.match(/\S+/g) || []).length;
 

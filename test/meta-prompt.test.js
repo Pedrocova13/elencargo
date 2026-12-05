@@ -61,7 +61,15 @@ test('format section asks for realistic lengths consistent with the restrictions
   assert.match(all(buildSectionMessages({ ...base, index: 4 })), /realista/i);
 });
 
-test('meta prompt version is 1.1.0 after the first quality round', () => assert.equal(META_PROMPT_VERSION, '1.1.0'));
+test('the total prompt length is not sent, so it is not mistaken for the answer length', () => {
+  assert.ok(!all(buildSectionMessages({ ...base, index: 1 })).includes('2500'));
+});
+
+test('format section asks that part lengths add up to the total', () => {
+  assert.match(all(buildSectionMessages({ ...base, index: 4 })), /sumar/i);
+});
+
+test('meta prompt version is 1.2.0 after the second quality round', () => assert.equal(META_PROMPT_VERSION, '1.2.0'));
 
 test('questions prompt includes the request and asks for JSON', () => {
   const txt = all(buildQuestionsMessages({ pedido: 'discurso de graduación', lang: 'es', pages: 5 }));

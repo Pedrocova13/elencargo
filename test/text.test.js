@@ -13,7 +13,8 @@ test('toPages uses 500 words per page with one decimal', () => {
 });
 
 test('sectionTarget follows the section weights', () => {
-  assert.equal(sectionTarget(5, 0), 300);
+  assert.equal(sectionTarget(5, 0), 280);
+  assert.equal(sectionTarget(5, 4), 600); // la sección 5 trae plantilla, criterios, lista y preguntas
   const total = [0, 1, 2, 3, 4].reduce((s, i) => s + sectionTarget(5, i), 0);
   assert.ok(Math.abs(total - 2500) <= 20, `total ${total}`);
 });

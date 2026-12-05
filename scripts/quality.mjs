@@ -6,6 +6,7 @@ import { assemble, heading, normalizeSection, parseSections } from '../src/lib/s
 import { countWords } from '../src/lib/text.js';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:8790';
+const ONLY = process.argv[3]; // opcional: correr un solo caso (deporte, colegio, …) para ahorrar cupo
 const TEST_TOKEN = 'XXXX.DUMMY.TOKEN.XXXX'; // la llave secreta de prueba de Turnstile acepta cualquier token
 const PAGES = 5;
 const TARGET = PAGES * 500;
@@ -52,7 +53,7 @@ async function runCase({ id, pedido }) {
 {
   await mkdir('quality-out', { recursive: true });
   const rows = [];
-  for (const c of CASES) {
+  for (const c of CASES.filter((x) => !ONLY || x.id === ONLY)) {
     try {
       const r = await runCase(c);
       rows.push(r);

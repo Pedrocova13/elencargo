@@ -13,7 +13,7 @@ npm test
 npm run dev                      # http://127.0.0.1:8790 (la IA es remota y gasta del cupo diario)
 ```
 
-- `node scripts/quality.mjs`: corre 5 pedidos reales contra el servidor local y guarda los resultados en `quality-out/`. Necesita `PER_IP_DAILY_CALLS=200` en `.dev.vars` porque son 30 llamadas.
+- `node scripts/quality.mjs`: corre 5 pedidos reales contra el servidor local y guarda los resultados en `quality-out/`. Son 30 llamadas, justo el límite diario por persona. Si ya usaste llamadas hoy, borra el contador local con `npx wrangler kv key list --binding LIMITS --local` y `npx wrangler kv key delete "<clave ip:…>" --binding LIMITS --local` (en local, `.dev.vars` no logró subir ese límite).
 - `node scripts/meta-prompt-doc.mjs`: regenera `docs/meta-prompt.md` a partir de `functions/_lib/meta-prompt.js`.
 
 ## Estructura
