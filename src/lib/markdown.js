@@ -13,10 +13,16 @@ export function renderMarkdown(md) {
   const out = [];
   const lines = md.replace(/\r/g, '').split('\n');
   let para = [];
-  let list = null; // { tag, items }
+  let list = null; // { tag, items: [{ text, sub: { tag, items } | null }], start }
+  const li = (t) => `<li>${inline(t)}</li>`;
   const flush = () => {
     if (para.length) out.push(`<p>${para.map(inline).join(' ')}</p>`), (para = []);
-    if (list) out.push(`<${list.tag}>${list.items.map((i) => `<li>${inline(i)}</li>`).join('')}</${list.tag}>`), (list = null);
+    if (list) {
+      const start = list.start > 1 ? ` start="${list.start}"` : '';
+      const items = list.items.map(({ text, sub }) => `<li>${inline(text)}${sub ? `<${sub.tag}>${sub.items.map(li).join('')}</${sub.tag}>` : ''}</li>`);
+      out.push(`<${list.tag}${start}>${items.join('')}</${list.tag}>`);
+      list = null;
+    }
   };
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
@@ -29,17 +35,26 @@ export function renderMarkdown(md) {
     }
     const h = /^(#{1,4}) (.+)$/.exec(l);
     const ul = /^\s*[-*] (.+)$/.exec(l);
-    const ol = /^\s*\d+\. (.+)$/.exec(l);
+    const ol = /^\s*(?:\d+)\. (.+)$/.exec(l);
+    const num = ol && Number(/\d+/.exec(l)[0]);
     const quote = /^> ?(.*)$/.exec(l);
     if (h) { flush(); const n = Math.max(2, h[1].length); out.push(`<h${n}>${inline(h[2])}</h${n}>`); }
     else if (ul || ol) {
       const tag = ul ? 'ul' : 'ol';
+      const text = (ul || ol)[1];
+      if (/^ {2,}|^\t/.test(l) && list?.items.length) {
+        // Sangrado: sub-lista dentro del último elemento (un solo nivel).
+        const last = list.items.at(-1);
+        (last.sub ??= { tag, items: [] }).items.push(text);
+        continue;
+      }
       if (para.length || (list && list.tag !== tag)) flush();
-      list ??= { tag, items: [] };
-      list.items.push((ul || ol)[1]);
+      list ??= { tag, items: [], start: num || 1 };
+      list.items.push({ text, sub: null });
     }
     else if (quote) { flush(); out.push(`<blockquote>${inline(quote[1])}</blockquote>`); }
-    else if (!l.trim()) flush();
+    else if (!l.trim()) { if (para.length) flush(); } // una línea en blanco no corta la lista
+    else if (/^ {2,}\S/.test(l) && list?.items.length) list.items.at(-1).text += ` ${l.trim()}`; // texto sangrado sigue al elemento
     else { if (list) flush(); para.push(l); }
   }
   flush();
