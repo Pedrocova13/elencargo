@@ -32,3 +32,22 @@ test('readTextStream handles events split across chunks', async () => {
   const r = await readTextStream(new Response(body), () => {});
   assert.deepEqual(r, { text: 'Hola', complete: true });
 });
+
+test('readTextStream turns a dropped connection into the cortado code', async () => {
+  const body = new ReadableStream({
+    start(c) {
+      c.enqueue(new TextEncoder().encode('data: {"t":"Ho"}\n\n'));
+      c.error(new TypeError('terminated'));
+    },
+  });
+  await assert.rejects(readTextStream(new Response(body), () => {}), (e) => e.code === 'cortado');
+});
+
+test('readTextStream turns a garbled event into the cortado code', async () => {
+  await assert.rejects(readTextStream(new Response('data: {"t":"Ho\n\n'), () => {}), (e) => e.code === 'cortado');
+});
+
+test('readTextStream treats done without any text as incomplete', async () => {
+  const r = await readTextStream(res({ done: true }), () => {});
+  assert.deepEqual(r, { text: '', complete: false });
+});
