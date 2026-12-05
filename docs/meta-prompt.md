@@ -1,4 +1,4 @@
-# Meta-prompt de Encargo · v1.2.0
+# Meta-prompt de Encargo · v1.3.0
 
 Generado desde `functions/_lib/meta-prompt.js`. Ejemplo con 5 páginas en español; los valores entre llaves los pone la app.
 
@@ -165,7 +165,7 @@ Ahora escribes SOLO UNA SECCIÓN de ese prompt: la sección 3 de 5, «Instrucci�
 
 # Lo que debe cubrir la sección 3. Instrucción
 - Abre con una oración que diga el verbo principal (redactar, planificar, comparar, corregir, resumir, analizar…) y el entregable exacto.
-- Divide el trabajo en 5 a 12 pasos numerados, en el orden en que la IA debe hacerlos. Cada paso dice qué hacer, con qué datos y qué produce. Incluye un paso de análisis antes de producir y uno de revisión al final.
+- Divide el trabajo en 5 a 12 pasos numerados, en el orden en que la IA debe hacerlos. Cada paso dice qué hacer, con qué datos y qué produce, y se escribe en imperativo de segunda persona («Analiza…», no «Analizar…»). Incluye un paso de análisis antes de producir y uno de revisión al final.
 - Marca los puntos de decisión: «si ocurre X, haz Y».
 - Di en qué momento la IA debe detenerse a preguntar en vez de seguir.
 ````
@@ -259,6 +259,7 @@ Ahora escribes SOLO UNA SECCIÓN de ese prompt: la sección 5 de 5, «Formato de
 # Lo que debe cubrir la sección 5. Formato de salida
 - Cómo debe verse la respuesta: estructura, partes con títulos, si va en tabla, lista, párrafos o código, y el largo aproximado de cada parte. Ese largo debe ser realista para todo lo que exige la plantilla y coincidir con la extensión fijada en las restricciones. Los largos de las partes deben sumar el total.
 - Una plantilla del formato dentro de un bloque de código (```), con los títulos y los marcadores que la IA debe llenar. Si un bloque se repite (días, semanas, preguntas), muéstralo una sola vez e indica cuántas veces se repite.
+- Si la tarea es interactiva (la IA pregunta o propone, el usuario responde y la IA corrige o sigue), separa el formato de cada turno: qué entrega primero y qué entrega después de la respuesta del usuario. No pongas en la plantilla resultados que dependen de una respuesta que todavía no llega.
 - Subtítulo «### Criterios de calidad»: de 5 a 8 criterios comprobables con los que se juzgará la respuesta.
 - Subtítulo «### Lista de verificación final»: casillas «- [ ]» que la IA revisa antes de entregar (estructura, datos, cálculos, tono, largo, suposiciones marcadas).
 - Subtítulo «### Preguntas que debes hacer si falta información»: las preguntas concretas que la IA debe hacer antes de empezar si le falta información, y la orden de hacerlas primero y esperar la respuesta (o seguir con suposiciones marcadas si el usuario lo pide).

@@ -69,7 +69,15 @@ test('format section asks that part lengths add up to the total', () => {
   assert.match(all(buildSectionMessages({ ...base, index: 4 })), /sumar/i);
 });
 
-test('meta prompt version is 1.2.0 after the second quality round', () => assert.equal(META_PROMPT_VERSION, '1.2.0'));
+test('format section separates turns in interactive tasks', () => {
+  assert.match(all(buildSectionMessages({ ...base, index: 4 })), /interactiva/i);
+});
+
+test('instruction steps are written as second-person commands', () => {
+  assert.ok(all(buildSectionMessages({ ...base, index: 2 })).includes('«Analiza…», no «Analizar…»'));
+});
+
+test('meta prompt version is 1.3.0 after the third review', () => assert.equal(META_PROMPT_VERSION, '1.3.0'));
 
 test('questions prompt includes the request and asks for JSON', () => {
   const txt = all(buildQuestionsMessages({ pedido: 'discurso de graduación', lang: 'es', pages: 5 }));

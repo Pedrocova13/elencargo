@@ -4,7 +4,7 @@
 import { SECTION_TITLES } from '../../src/lib/sections.js';
 import { sectionTarget, countWords } from '../../src/lib/text.js';
 
-export const META_PROMPT_VERSION = '1.2.0';
+export const META_PROMPT_VERSION = '1.3.0';
 
 export const LANG_NAMES = { es: 'español', en: 'English', pt: 'português', fr: 'français', it: 'italiano', de: 'Deutsch' };
 
@@ -54,7 +54,7 @@ Subtítulos sugeridos (en ${LANG_NAMES[l]}): «Quién eres», «Tu criterio», �
 - Lo que la IA no debe adivinar: lista de los datos que faltan, cada uno como [Completar: …].${skipped ? `
 - El usuario no respondió las preguntas. Agrega al final el subtítulo «### ${ASSUMPTIONS[l]}» con una lista numerada de lo que asumiste para completar el contexto; cada suposición con una línea de por qué es razonable y cómo cambiaría el resultado si fuera falsa.` : ''}`,
   () => `- Abre con una oración que diga el verbo principal (redactar, planificar, comparar, corregir, resumir, analizar…) y el entregable exacto.
-- Divide el trabajo en 5 a 12 pasos numerados, en el orden en que la IA debe hacerlos. Cada paso dice qué hacer, con qué datos y qué produce. Incluye un paso de análisis antes de producir y uno de revisión al final.
+- Divide el trabajo en 5 a 12 pasos numerados, en el orden en que la IA debe hacerlos. Cada paso dice qué hacer, con qué datos y qué produce, y se escribe en imperativo de segunda persona («Analiza…», no «Analizar…»). Incluye un paso de análisis antes de producir y uno de revisión al final.
 - Marca los puntos de decisión: «si ocurre X, haz Y».
 - Di en qué momento la IA debe detenerse a preguntar en vez de seguir.`,
   () => `- Límites del resultado: extensión (realista para todo lo que se pide: si la respuesta debe traer 32 sesiones detalladas, no cabe en 400 palabras), tono, nivel de detalle, vocabulario y lo que está prohibido.
@@ -64,6 +64,7 @@ Subtítulos sugeridos (en ${LANG_NAMES[l]}): «Quién eres», «Tu criterio», �
 - Ejemplos: 1 o 2 fragmentos cortos que muestren el estilo buscado y, si sirve, un contraejemplo de lo que no se quiere con una línea de por qué. Los ejemplos son del tema del pedido y no inventan datos del usuario (usa [Completar: …] donde haga falta).`,
   (l) => `- Cómo debe verse la respuesta: estructura, partes con títulos, si va en tabla, lista, párrafos o código, y el largo aproximado de cada parte. Ese largo debe ser realista para todo lo que exige la plantilla y coincidir con la extensión fijada en las restricciones. Los largos de las partes deben sumar el total.
 - Una plantilla del formato dentro de un bloque de código (\`\`\`), con los títulos y los marcadores que la IA debe llenar. Si un bloque se repite (días, semanas, preguntas), muéstralo una sola vez e indica cuántas veces se repite.
+- Si la tarea es interactiva (la IA pregunta o propone, el usuario responde y la IA corrige o sigue), separa el formato de cada turno: qué entrega primero y qué entrega después de la respuesta del usuario. No pongas en la plantilla resultados que dependen de una respuesta que todavía no llega.
 - Subtítulo «### ${QUALITY[l]}»: de 5 a 8 criterios comprobables con los que se juzgará la respuesta.
 - Subtítulo «### ${CHECKLIST[l]}»: casillas «- [ ]» que la IA revisa antes de entregar (estructura, datos, cálculos, tono, largo, suposiciones marcadas).
 - Subtítulo «### ${ASK_FIRST[l]}»: las preguntas concretas que la IA debe hacer antes de empezar si le falta información, y la orden de hacerlas primero y esperar la respuesta (o seguir con suposiciones marcadas si el usuario lo pide).`,
