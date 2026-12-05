@@ -26,5 +26,6 @@ npm run dev                      # http://127.0.0.1:8790 (la IA es remota y gast
 ## Límites y privacidad
 
 - Hay un cupo global de 9.000 neuronas al día (el plan gratis trae 10.000) y 30 llamadas por persona al día.
+- En la prueba, el cupo real de Workers AI se acabó antes que nuestro contador: un prompt de 5 páginas gasta unas 1.000 neuronas o más, así que alcanzan unos 9 al día para toda la app. Por eso el largo por defecto es 3 páginas (estimado: unos 15 al día).
 - La IP se guarda solo como hash, con fecha y una clave secreta, durante 2 días.
 - El texto del usuario no se guarda en el servidor.

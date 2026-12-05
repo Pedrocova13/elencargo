@@ -12,7 +12,7 @@ const $ = (id) => document.getElementById(id);
 const PASS_MS = 179 * 60 * 1000; // el pase del servidor dura 3 h
 
 const state = {
-  pedido: '', lang: 'es', pages: 5, tone: '',
+  pedido: '', lang: 'es', pages: 3, tone: '',
   questions: [], answers: [], skipped: false,
   pass: '', passAt: 0,
   sections: ['', '', '', '', ''], status: Array(5).fill('wait'),

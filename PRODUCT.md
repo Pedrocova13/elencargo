@@ -1,7 +1,7 @@
 # PRODUCT.md — Encargo
 
 ## Product
-Encargo es una web gratuita que convierte un pedido corto ("quiero que una IA me ayude a…") en un prompt muy detallado de 1, 3, 5 u 8 páginas (unas 500 palabras por página; 5 por defecto).
+Encargo es una web gratuita que convierte un pedido corto ("quiero que una IA me ayude a…") en un prompt muy detallado de 1, 3, 5 u 8 páginas (unas 500 palabras por página; 3 por defecto, para que alcance el cupo gratis de IA).
 
 ## Platform
 web
