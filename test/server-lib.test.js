@@ -10,7 +10,7 @@ const fakeKV = () => {
   return { m, get: async (k) => (m.has(k) ? m.get(k) : null), put: async (k, v) => void m.set(k, String(v)) };
 };
 const q = { pedido: 'Un discurso de graduación', lang: 'es', pages: 5, turnstile: 'tok' };
-const s = { pedido: 'Un discurso de graduación', lang: 'es', pages: 5, index: 0, mode: 'generate', tone: '', answers: [], skipped: true, previousHeadings: [], pass: 'p' };
+const s = { pedido: 'Un discurso de graduación', lang: 'es', pages: 5, index: 0, mode: 'generate', tone: '', answers: [], skipped: true, previousSections: [], pass: 'p' };
 
 test('validateQuestionsBody accepts a good body and trims the request', () => {
   const r = validateQuestionsBody({ ...q, pedido: '  Un discurso de graduación  ' });
@@ -35,6 +35,12 @@ test('validateSectionBody rejects bad index, mode and oversized answers', () => 
   assert.equal(validateSectionBody({ ...s, mode: 'longer', currentText: 'algo' }).ok, true);
   assert.equal(validateSectionBody({ ...s, answers: [{ q: 'a', a: 'x'.repeat(501) }] }).ok, false);
   assert.equal(validateSectionBody({ ...s, answers: Array(7).fill({ q: 'a', a: 'b' }) }).ok, false);
+});
+
+test('validateSectionBody keeps at most 4 earlier sections, as trimmed strings', () => {
+  const r = validateSectionBody({ ...s, index: 4, previousSections: [' uno ', 2, 'dos', 'tres', 'cuatro', 'cinco'] });
+  assert.deepEqual(r.value.previousSections, ['uno', 'dos', 'tres', 'cuatro']);
+  assert.equal(validateSectionBody({ ...s, previousSections: ['x'.repeat(20001)] }).ok, false);
 });
 
 test('ipKey hides the IP and rotates daily', async () => {

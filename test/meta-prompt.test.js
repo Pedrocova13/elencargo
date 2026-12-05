@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { META_PROMPT_VERSION, buildQuestionsMessages, buildSectionMessages, parseQuestions, FALLBACK_QUESTIONS } from '../functions/_lib/meta-prompt.js';
 import { sectionTarget } from '../src/lib/text.js';
 
-const base = { pedido: 'Un plan de entrenamiento de 1500 m', answers: [{ q: '¿Edad?', a: '17' }], skipped: false, lang: 'es', tone: '', pages: 5, previousHeadings: [], mode: 'generate' };
+const base = { pedido: 'Un plan de entrenamiento de 1500 m', answers: [{ q: '¿Edad?', a: '17' }], skipped: false, lang: 'es', tone: '', pages: 5, previousSections: [], mode: 'generate' };
 const all = (msgs) => msgs.map((m) => m.content).join('\n');
 
 test('meta prompt has a semver version', () => assert.match(META_PROMPT_VERSION, /^\d+\.\d+\.\d+$/));
@@ -40,9 +40,28 @@ test('longer and shorter modes include the current text and a ±40% target', () 
   assert.ok(shorter.includes('60'));
 });
 
-test('previous headings are passed to avoid repetition', () => {
-  assert.ok(all(buildSectionMessages({ ...base, index: 1, previousHeadings: ['### Quién eres'] })).includes('### Quién eres'));
+test('earlier sections travel whole so numbers stay consistent', () => {
+  const txt = all(buildSectionMessages({ ...base, index: 3, previousSections: ['### Quién eres\nSesiones de 90 min como máximo.'] }));
+  assert.ok(txt.includes('Sesiones de 90 min como máximo.'));
+  assert.match(txt, /no (las )?contradigas/i);
 });
+
+test('rules forbid formulaic openers and telling the AI to ask the AI', () => {
+  const txt = all(buildSectionMessages({ ...base, index: 1 }));
+  assert.ok(txt.includes('Eres informado de que'));
+  assert.ok(!/pide a la IA que la calcule/.test(txt));
+});
+
+test('the word target is the prompt section length, never the answer length', () => {
+  const txt = all(buildSectionMessages({ ...base, index: 4 }));
+  assert.match(txt, /no la extensión de la respuesta/i);
+});
+
+test('format section asks for realistic lengths consistent with the restrictions', () => {
+  assert.match(all(buildSectionMessages({ ...base, index: 4 })), /realista/i);
+});
+
+test('meta prompt version is 1.1.0 after the first quality round', () => assert.equal(META_PROMPT_VERSION, '1.1.0'));
 
 test('questions prompt includes the request and asks for JSON', () => {
   const txt = all(buildQuestionsMessages({ pedido: 'discurso de graduación', lang: 'es', pages: 5 }));

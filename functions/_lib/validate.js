@@ -38,12 +38,14 @@ export function validateSectionBody(b) {
     if (!q || q.length > 200 || a === null || a.length > 500) return bad('Cada respuesta puede tener como máximo 500 caracteres.');
     answers.push({ q, a });
   }
-  const previousHeadings = Array.isArray(b.previousHeadings) ? b.previousHeadings.filter((h) => typeof h === 'string').slice(0, 60).map((h) => h.slice(0, 200)) : [];
+  // Texto completo de las secciones anteriores, para que la IA no contradiga lo ya escrito.
+  const previousSections = Array.isArray(b.previousSections) ? b.previousSections.filter((t) => typeof t === 'string').slice(0, 4).map((t) => t.trim()) : [];
+  if (previousSections.some((t) => t.length > 20000)) return bad('Una sección anterior es demasiado larga.');
   const currentText = str(b.currentText ?? '') ?? '';
   if (b.mode !== 'generate' && !currentText) return bad('Falta el texto actual de la sección.');
   if (currentText.length > 20000) return bad('La sección es demasiado larga.');
   return {
     ok: true,
-    value: { ...c.value, index: b.index, mode: b.mode, tone, answers, skipped: b.skipped === true, previousHeadings, currentText, pass: str(b.pass) ?? '' },
+    value: { ...c.value, index: b.index, mode: b.mode, tone, answers, skipped: b.skipped === true, previousSections, currentText, pass: str(b.pass) ?? '' },
   };
 }

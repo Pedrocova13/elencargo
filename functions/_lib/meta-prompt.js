@@ -4,7 +4,7 @@
 import { SECTION_TITLES } from '../../src/lib/sections.js';
 import { sectionTarget, countWords } from '../../src/lib/text.js';
 
-export const META_PROMPT_VERSION = '1.0.0';
+export const META_PROMPT_VERSION = '1.1.0';
 
 export const LANG_NAMES = { es: 'español', en: 'English', pt: 'português', fr: 'français', it: 'italiano', de: 'Deutsch' };
 
@@ -31,14 +31,15 @@ Ahora escribes SOLO UNA SECCIÓN de ese prompt: la sección ${n} de 5, «${title
 # Reglas que no se rompen
 1. Destinatario: el prompt le habla a la IA en segunda persona («Eres…», «Debes…», «Si falta…»). No le hables al usuario ni expliques lo que estás haciendo.
 2. Idioma: escribe todo en ${langName}, con vocabulario natural y sin anglicismos innecesarios.
-3. Cero relleno. Cada oración agrega una instrucción, un dato, un criterio o un ejemplo nuevo. Prohibido: repetir una idea con otras palabras; frases de cortesía; introducciones como «En esta sección…»; cierres que resumen lo ya dicho; adjetivos vacíos («de alta calidad», «integral», «robusto») sin decir en qué consisten.
+3. Cero relleno. Cada oración agrega una instrucción, un dato, un criterio o un ejemplo nuevo. Prohibido: repetir una idea con otras palabras; frases de cortesía; introducciones como «En esta sección…»; cierres que resumen lo ya dicho; adjetivos vacíos («de alta calidad», «integral», «robusto») sin decir en qué consisten. Tampoco abras varias oraciones con la misma fórmula («Eres informado de que…», «Eres instruido a…», «Se te pide que…»): di el dato directamente.
 4. No inventes datos del usuario. Usa solo lo que aparece en el pedido y en las respuestas. Si hace falta un dato que no tienes, escribe un marcador: [Completar: qué dato falta y para qué sirve]. No inventes lesiones, cifras, nombres, fechas, presupuestos ni antecedentes.
 5. Suposiciones a la vista: si necesitas asumir algo razonable para seguir, escríbelo así: [Suposición: …].
-6. Exactitud: revisa cada cálculo, unidad, ritmo, fecha o cifra que escribas. Si no puedes comprobarla, no la pongas: pide a la IA que la calcule ella y muestre el cálculo.
-7. Específico: todo debe servir para ESTE pedido. Si una frase serviría igual para cualquier pedido parecido, reescríbela con detalles de este caso.
-8. Formato: Markdown. Usa ### para subtítulos (y #### si hace falta), listas numeradas para pasos y viñetas para criterios. No escribas el título de la sección («## …»): lo pone la app.
-9. Largo: apunta a unas ${target} palabras (±10 %). Si el tema de verdad no da para tanto sin rellenar, escribe menos: mejor corto y útil que largo y vacío.
-10. Entrega solo el texto de la sección, sin comentarios antes ni después.`;
+6. Exactitud: haz tú cada cálculo (ritmos, conversiones, sumas, fechas) antes de escribirlo y revísalo. Si no puedes comprobar una cifra, no la pongas: ordena a la IA «Calcula … y muestra el cálculo». Nunca escribas «pide a la IA» ni «solicita a la IA»: tú ya le estás hablando a la IA.
+7. Coherencia: las secciones ya escritas son parte del mismo prompt. No las contradigas ni las repitas: usa las mismas cifras, límites, nombres y plazos (si ahí dice sesiones de 90 minutos, no escribas 45).
+8. Específico: todo debe servir para ESTE pedido. Si una frase serviría igual para cualquier pedido parecido, reescríbela con detalles de este caso.
+9. Formato: Markdown. Usa ### para subtítulos (y #### si hace falta), listas numeradas para pasos y viñetas para criterios. No escribas el título de la sección («## …»): lo pone la app.
+10. Largo: esta sección del prompt debe tener unas ${target} palabras y no pasarse en más de un 10 %; si sobra, quita lo menos importante. Si el tema de verdad no da para tanto sin rellenar, escribe menos. Ese número es el largo de esta sección del prompt, no la extensión de la respuesta que dará la IA: no lo uses como límite de palabras de la respuesta.
+11. Entrega solo el texto de la sección, sin comentarios antes ni después.`;
 
 const SPECS = [
   (l) => `- Quién debe ser la IA: una especialidad concreta para este pedido (no «un experto» genérico), el tipo de experiencia que importa aquí y con qué personas o casos ha trabajado.
@@ -56,19 +57,19 @@ Subtítulos sugeridos (en ${LANG_NAMES[l]}): «Quién eres», «Tu criterio», �
 - Divide el trabajo en 5 a 12 pasos numerados, en el orden en que la IA debe hacerlos. Cada paso dice qué hacer, con qué datos y qué produce. Incluye un paso de análisis antes de producir y uno de revisión al final.
 - Marca los puntos de decisión: «si ocurre X, haz Y».
 - Di en qué momento la IA debe detenerse a preguntar en vez de seguir.`,
-  () => `- Límites del resultado: extensión, tono, nivel de detalle, vocabulario y lo que está prohibido.
+  () => `- Límites del resultado: extensión (realista para todo lo que se pide: si la respuesta debe traer 32 sesiones detalladas, no cabe en 400 palabras), tono, nivel de detalle, vocabulario y lo que está prohibido.
 - Qué evitar en este tema concreto: errores comunes, clichés y riesgos.
 - Qué hacer si faltan datos y cómo marcar las suposiciones en la respuesta.
 - Casos borde: de 3 a 6 situaciones difíciles o poco comunes de este pedido, y cómo manejar cada una.
 - Ejemplos: 1 o 2 fragmentos cortos que muestren el estilo buscado y, si sirve, un contraejemplo de lo que no se quiere con una línea de por qué. Los ejemplos son del tema del pedido y no inventan datos del usuario (usa [Completar: …] donde haga falta).`,
-  (l) => `- Cómo debe verse la respuesta: estructura, partes con títulos, si va en tabla, lista, párrafos o código, y el largo aproximado de cada parte.
+  (l) => `- Cómo debe verse la respuesta: estructura, partes con títulos, si va en tabla, lista, párrafos o código, y el largo aproximado de cada parte. Ese largo debe ser realista para todo lo que exige la plantilla y coincidir con la extensión fijada en las restricciones.
 - Una plantilla del formato dentro de un bloque de código (\`\`\`), con los títulos y los marcadores que la IA debe llenar.
 - Subtítulo «### ${QUALITY[l]}»: de 5 a 8 criterios comprobables con los que se juzgará la respuesta.
 - Subtítulo «### ${CHECKLIST[l]}»: casillas «- [ ]» que la IA revisa antes de entregar (estructura, datos, cálculos, tono, largo, suposiciones marcadas).
 - Subtítulo «### ${ASK_FIRST[l]}»: las preguntas concretas que la IA debe hacer antes de empezar si le falta información, y la orden de hacerlas primero y esperar la respuesta (o seguir con suposiciones marcadas si el usuario lo pide).`,
 ];
 
-function userData({ pedido, answers, skipped, lang, tone, pages, index, previousHeadings }) {
+function userData({ pedido, answers, skipped, lang, tone, pages, index, previousSections }) {
   const title = SECTION_TITLES[lang][index];
   const answersTxt = skipped || !answers.length
     ? 'El usuario saltó las preguntas. Asume lo razonable y decláralo.'
@@ -80,12 +81,12 @@ ${pedido}
 ${answersTxt}
 
 # Ajustes
-- Largo total del prompt: ${pages} páginas (~${pages * 500} palabras).
+- Largo total de este prompt: ${pages} páginas (~${pages * 500} palabras). Es el largo del prompt, no el de la respuesta que pedirá.
 - Tono del resultado que pedirá el prompt: ${tone || 'el que mejor sirva al objetivo y al destinatario'}.
 - Idioma del prompt: ${LANG_NAMES[lang]}.
 
-# Subtítulos de las secciones ya escritas (para no repetir)
-${previousHeadings.length ? previousHeadings.join('\n') : '(ninguna todavía)'}
+# Secciones ya escritas (no las contradigas ni las repitas; usa las mismas cifras)
+${previousSections.length ? previousSections.join('\n\n') : '(ninguna todavía)'}
 
 # Lo que debe cubrir la sección ${index + 1}. ${title}
 ${SPECS[index](lang, skipped)}`;

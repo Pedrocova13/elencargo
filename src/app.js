@@ -129,14 +129,8 @@ function startPrompt(answers, skipped) {
 }
 
 // ---------- Generación ----------
-function previousHeadings(index) {
-  const out = [];
-  for (let k = 0; k < index; k++) {
-    out.push(heading(state.lang, k));
-    for (const line of state.sections[k].split('\n')) if (/^#{3,4} /.test(line)) out.push(line);
-  }
-  return out;
-}
+// Texto completo de las secciones anteriores: así la IA no contradice cifras ya fijadas.
+const previousSections = (index) => state.sections.slice(0, index).map((t, k) => `${heading(state.lang, k)}\n\n${t}`);
 
 function refreshTally() {
   result.setTally(countWords(state.sections.join('\n')));
@@ -152,7 +146,7 @@ async function generate(index, mode) {
     const res = await post('/api/section', {
       pedido: state.pedido, lang: state.lang, pages: state.pages, tone: state.tone,
       answers: state.answers, skipped: state.skipped, index, mode,
-      previousHeadings: previousHeadings(index),
+      previousSections: previousSections(index),
       currentText: mode === 'generate' ? '' : before, pass: state.pass,
     });
     const { text, complete } = await readTextStream(res, (t) => {

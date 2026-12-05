@@ -29,7 +29,7 @@ const ctx = (body, e = env()) => ({
   env: e,
   waitUntil: (p) => waits.push(p),
 });
-const sectionBody = async (extra = {}) => ({ pedido: 'Un discurso de graduación', lang: 'es', pages: 5, index: 0, mode: 'generate', tone: '', answers: [], skipped: true, previousHeadings: [], pass: await signPass('sec'), ...extra });
+const sectionBody = async (extra = {}) => ({ pedido: 'Un discurso de graduación', lang: 'es', pages: 5, index: 0, mode: 'generate', tone: '', answers: [], skipped: true, previousSections: [], pass: await signPass('sec'), ...extra });
 
 beforeEach(() => {
   calls = [];
