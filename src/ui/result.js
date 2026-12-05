@@ -50,13 +50,14 @@ export function initResult({ onSectionAction, onAction }) {
       const a = Object.assign(document.createElement('a'), { href: `#sec-${i}` });
       a.innerHTML = '<span class="dot" aria-hidden="true"></span><span class="t"></span><span class="words"></span>';
       a.querySelector('.t').textContent = `${i + 1}. ${title}`;
+      a.querySelector('.t').lang = lang; // el prompt puede estar en otro idioma que la interfaz
       li.append(a);
       toc.append(li);
 
       const sec = Object.assign(document.createElement('section'), { className: 'sec', id: `sec-${i}` });
       sec.setAttribute('aria-labelledby', `sec-${i}-h`);
       const head = Object.assign(document.createElement('div'), { className: 'sec-head' });
-      const h2 = Object.assign(document.createElement('h2'), { id: `sec-${i}-h`, textContent: `${i + 1}. ${title}`, tabIndex: -1 });
+      const h2 = Object.assign(document.createElement('h2'), { id: `sec-${i}-h`, textContent: `${i + 1}. ${title}`, tabIndex: -1, lang });
       const state = Object.assign(document.createElement('p'), { className: 'sec-state' });
       head.append(h2, state);
       const tools = Object.assign(document.createElement('div'), { className: 'sec-tools' });
@@ -69,7 +70,7 @@ export function initResult({ onSectionAction, onAction }) {
         buttons[act] = b;
         tools.append(b);
       }
-      const body = Object.assign(document.createElement('div'), { className: 'sec-body' });
+      const body = Object.assign(document.createElement('div'), { className: 'sec-body', lang });
       sec.append(head, tools, body);
       prompt.append(sec);
       parts.push({ a, sec, h2, state, body, buttons, words: a.querySelector('.words'), frame: 0 });

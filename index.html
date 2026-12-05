@@ -3,17 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Encargo: prompts largos y detallados para cualquier IA</title>
-  <meta name="description" content="Escribe lo que quieres que haga una IA y Encargo lo convierte en un prompt detallado de 1 a 8 páginas, con rol, contexto, instrucciones, restricciones y formato de salida. Gratis.">
+  <title>Encargo: generador de prompts largos y detallados</title>
+  <meta name="description" content="Escribe qué quieres que haga una IA y Encargo lo convierte en un prompt detallado de 1 a 8 páginas, con rol, contexto, instrucciones y formato. Gratis.">
   <link rel="canonical" href="https://elencargo.pages.dev/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Encargo: prompts largos y detallados para cualquier IA">
+  <meta property="og:title" content="Encargo: generador de prompts largos y detallados">
   <meta property="og:description" content="Cuenta qué quieres que haga la IA. Encargo te hace unas preguntas y escribe un prompt de hasta 8 páginas.">
   <meta property="og:url" content="https://elencargo.pages.dev/">
   <meta property="og:locale" content="es_ES">
   <meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Encargo","url":"https://elencargo.pages.dev/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"es","description":"Escribe qué quieres que haga una IA y Encargo lo convierte en un prompt detallado de 1 a 8 páginas, con rol, contexto, instrucciones y formato. Gratis.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
   <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/fonts/fonts.css">
@@ -24,7 +25,7 @@
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
   <header class="bar">
-    <a class="brand" href="/" aria-label="Encargo, inicio">Encargo</a>
+    <a class="brand" href="/" aria-label="Encargo, inicio" translate="no">Encargo</a>
     <button type="button" class="btn btn-quiet" id="open-history" aria-haspopup="dialog">Historial</button>
   </header>
 
@@ -35,13 +36,13 @@
 
       <form id="compose-form" novalidate>
         <label class="label" for="pedido">Tu pedido</label>
-        <textarea id="pedido" name="pedido" rows="4" maxlength="2000" required aria-describedby="pedido-hint pedido-error"
-          placeholder="Ej.: quiero que la IA me ayude a escribir el discurso de graduación de mi curso, de 3 minutos, con humor y algo emotivo."></textarea>
+        <textarea id="pedido" name="pedido" autocomplete="off" rows="4" maxlength="2000" required aria-describedby="pedido-hint pedido-error"
+          placeholder="Ej.: quiero que la IA me ayude a escribir el discurso de graduación de mi curso, de 3 minutos, con humor y algo emotivo…"></textarea>
         <div class="field-foot">
           <p class="hint" id="pedido-hint">Entre 10 y 2.000 caracteres. Mientras más concreto, mejor.</p>
           <p class="count" id="pedido-count" aria-hidden="true">0 / 2.000</p>
         </div>
-        <p class="error" id="pedido-error" hidden></p>
+        <p class="error" id="pedido-error" role="alert"></p>
 
         <fieldset class="templates">
           <legend class="label">O parte de una plantilla</legend>
@@ -71,7 +72,7 @@
           </div>
           <div class="option option-wide">
             <label class="label" for="tone">Tono <span class="optional">(opcional)</span></label>
-            <input id="tone" name="tone" type="text" maxlength="60" placeholder="Ej.: cercano, formal, motivador">
+            <input id="tone" name="tone" type="text" maxlength="60" placeholder="Ej.: cercano, formal, motivador…" autocomplete="off">
           </div>
         </div>
 
@@ -115,7 +116,7 @@
       <form class="tone-box" id="tone-box" hidden>
         <label class="label" for="tone-new">Nuevo tono</label>
         <div class="inline">
-          <input id="tone-new" type="text" maxlength="60" placeholder="Ej.: más formal">
+          <input id="tone-new" type="text" maxlength="60" placeholder="Ej.: más formal…" autocomplete="off">
           <button type="submit" class="btn btn-primary">Reescribir con este tono</button>
         </div>
         <p class="hint">Se reescriben las 5 secciones, una por una.</p>
@@ -143,7 +144,7 @@
     <p class="hint">Se guarda solo en este navegador.</p>
     <p class="notice" id="history-off" hidden>Este navegador no deja guardar el historial (modo privado o almacenamiento lleno).</p>
     <label class="label" for="history-search">Buscar</label>
-    <input id="history-search" type="search" placeholder="Palabra del pedido o del prompt">
+    <input id="history-search" type="search" placeholder="Palabra del pedido o del prompt…" autocomplete="off">
     <ul class="history-list" id="history-list"></ul>
     <p class="hint" id="history-empty" hidden>No hay prompts guardados.</p>
     <button type="button" class="btn btn-danger" id="history-clear">Borrar todo</button>

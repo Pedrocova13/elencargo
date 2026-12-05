@@ -14,7 +14,7 @@ export function initCompose({ onSubmit }) {
   const updateCount = () => (count.textContent = `${fmt.format(pedido.value.length)} / 2.000`);
   pedido.addEventListener('input', () => {
     updateCount();
-    if (!error.hidden && pedido.value.trim().length >= 10) showError('');
+    if (error.textContent && pedido.value.trim().length >= 10) showError('');
   });
 
   const chips = $('templates');
@@ -37,8 +37,7 @@ export function initCompose({ onSubmit }) {
   }
 
   function showError(msg) {
-    error.textContent = msg;
-    error.hidden = !msg;
+    error.textContent = msg; // role=alert: el lector lo anuncia al cambiar
     pedido.setAttribute('aria-invalid', msg ? 'true' : 'false');
   }
 
