@@ -8,6 +8,13 @@ export const toPages = (words) => Math.round((words / WORDS_PER_PAGE) * 10) / 10
 
 export const sectionTarget = (pages, i) => Math.round((pages * WORDS_PER_PAGE * SECTION_WEIGHTS[i]) / 10) * 10;
 
+// Cuánto se pasa la IA en cada sección (medido con 3 páginas el 2026-12-06: 15, 14, 21, 23 y 56 %).
+// shortcut: medido solo con 3 páginas; con 5 u 8 se pasa menos y puede quedar algo corto. Recalibrar con scripts/quality.mjs.
+const OVERSHOOT = [1.15, 1.15, 1.2, 1.25, 1.55];
+
+// Lo que se le pide a la IA, para que el resultado quede cerca de sectionTarget.
+export const promptTarget = (pages, i) => Math.round(sectionTarget(pages, i) / OVERSHOOT[i] / 10) * 10;
+
 export function toPlainText(md) {
   return md
     .split('\n')

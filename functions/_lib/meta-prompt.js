@@ -2,7 +2,7 @@
 // Es la pieza más importante de la app. Cada cambio de contenido sube META_PROMPT_VERSION.
 // Versión legible: docs/meta-prompt.md (se genera con `node scripts/meta-prompt-doc.mjs`).
 import { SECTION_TITLES } from '../../src/lib/sections.js';
-import { sectionTarget, countWords } from '../../src/lib/text.js';
+import { promptTarget, countWords } from '../../src/lib/text.js';
 
 export const META_PROMPT_VERSION = '1.3.0';
 
@@ -95,7 +95,7 @@ ${SPECS[index](lang, skipped)}`;
 export function buildSectionMessages(o) {
   const { lang, pages, index, mode = 'generate', currentText = '' } = o;
   const cur = countWords(currentText);
-  const target = mode === 'longer' ? Math.round(cur * 1.4) : mode === 'shorter' ? Math.round(cur * 0.6) : sectionTarget(pages, index);
+  const target = mode === 'longer' ? Math.round(cur * 1.4) : mode === 'shorter' ? Math.round(cur * 0.6) : promptTarget(pages, index);
   let user = userData(o);
   if (mode !== 'generate') {
     user += `

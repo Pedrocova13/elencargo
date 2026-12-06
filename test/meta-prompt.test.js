@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { META_PROMPT_VERSION, buildQuestionsMessages, buildSectionMessages, parseQuestions, FALLBACK_QUESTIONS } from '../functions/_lib/meta-prompt.js';
-import { sectionTarget } from '../src/lib/text.js';
+import { sectionTarget, promptTarget } from '../src/lib/text.js';
 
 const base = { pedido: 'Un plan de entrenamiento de 1500 m', answers: [{ q: '¿Edad?', a: '17' }], skipped: false, lang: 'es', tone: '', pages: 5, previousSections: [], mode: 'generate' };
 const all = (msgs) => msgs.map((m) => m.content).join('\n');
@@ -12,7 +12,7 @@ test('section 5 asks for the final checklist with its word target', () => {
   const txt = all(buildSectionMessages({ ...base, index: 4 }));
   assert.ok(txt.includes('Lista de verificación final'));
   assert.ok(txt.includes('Preguntas que debes hacer si falta información'));
-  assert.ok(txt.includes(String(sectionTarget(5, 4))));
+  assert.ok(txt.includes(`unas ${promptTarget(5, 4)} palabras`));
 });
 
 test('skipped questions make the context section list its assumptions', () => {

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { countWords, toPages, sectionTarget, toPlainText } from '../src/lib/text.js';
+import { countWords, toPages, sectionTarget, promptTarget, toPlainText } from '../src/lib/text.js';
 
 test('countWords ignores extra whitespace', () => {
   assert.equal(countWords('  hola  mundo\n x '), 3);
@@ -22,4 +22,10 @@ test('sectionTarget follows the section weights', () => {
 test('toPlainText strips markdown and uppercases section headings', () => {
   assert.equal(toPlainText('## 1. Rol\n**a**'), '1. ROL\na');
   assert.equal(toPlainText('### Sub\n- `x` y'), 'Sub\n- x y');
+});
+
+test('promptTarget asks the AI for less, because it overshoots (most in section 5)', () => {
+  assert.equal(promptTarget(3, 0), 150); // 170 / 1,15
+  assert.equal(promptTarget(3, 4), 230); // 360 / 1,55
+  for (const i of [0, 1, 2, 3, 4]) assert.ok(promptTarget(3, i) < sectionTarget(3, i));
 });
