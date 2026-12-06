@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { onRequestPost as section } from '../functions/api/section.js';
 import { onRequestPost as questions } from '../functions/api/questions.js';
 import { signPass, verifyPass } from '../functions/_lib/pass.js';
+import { serverSecret } from '../functions/_lib/secret.js';
 import { readTextStream } from '../src/lib/sse.js';
 import { today } from '../functions/_lib/limits.js';
 import { resetAtUTC } from '../functions/_lib/http.js';
@@ -30,7 +31,7 @@ const ctx = (body, e = env()) => ({
   env: e,
   waitUntil: (p) => waits.push(p),
 });
-const sectionBody = async (extra = {}) => ({ pedido: 'Un discurso de graduación', lang: 'es', pages: 5, index: 0, mode: 'generate', tone: '', answers: [], skipped: true, previousSections: [], pass: await signPass('sec'), ...extra });
+const sectionBody = async (extra = {}) => ({ pedido: 'Un discurso de graduación', lang: 'es', pages: 5, index: 0, mode: 'generate', tone: '', answers: [], skipped: true, previousSections: [], pass: await signPass(await serverSecret(kv)), ...extra });
 
 beforeEach(() => {
   calls = [];
@@ -53,7 +54,7 @@ test('section streams only the text and records the final neurons', async () => 
 
 test('section without a valid pass is 401 and never calls the model', async () => {
   assert.equal((await section(ctx(await sectionBody({ pass: '' })))).status, 401);
-  assert.equal((await section(ctx(await sectionBody({ pass: await signPass('sec', Date.now() - 181 * 60e3) })))).status, 401);
+  assert.equal((await section(ctx(await sectionBody({ pass: await signPass(await serverSecret(kv), Date.now() - 181 * 60e3) })))).status, 401);
   assert.equal(calls.length, 0);
 });
 
@@ -98,7 +99,7 @@ test('questions returns parsed questions and a valid pass', async () => {
   const body = await res.json();
   assert.equal(body.questions.length, 3);
   assert.equal(body.maxPages, 5);
-  assert.equal(await verifyPass('sec', body.pass), true);
+  assert.equal(await verifyPass(await serverSecret(kv), body.pass), true);
   await Promise.all(waits);
   assert.equal(Number(kv.m.get(`n:${today()}`)), 40);
 });
@@ -111,4 +112,15 @@ test('questions sends the reset time when Workers AI runs out of neurons', async
   const body = await res.json();
   assert.equal(body.code, 'cupo_global');
   assert.equal(body.resetAt, resetAtUTC(today()));
+});
+
+test('questions skips Turnstile when no TURNSTILE_SECRET is set', async () => {
+  let fetched = 0;
+  globalThis.fetch = async () => (fetched++, Response.json({ success: false }));
+  const e = env();
+  delete e.TURNSTILE_SECRET;
+  const res = await questions(ctx({ pedido: 'Un discurso de graduación', lang: 'es', pages: 3, turnstile: '' }, e));
+  assert.equal(res.status, 200);
+  assert.equal(fetched, 0);
+  assert.equal(await verifyPass(await serverSecret(kv), (await res.json()).pass), true);
 });

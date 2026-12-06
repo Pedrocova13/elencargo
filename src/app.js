@@ -77,7 +77,7 @@ async function post(url, body) {
 const compose = initCompose({
   async onSubmit(v) {
     const token = window.turnstile?.getResponse?.() || '';
-    if (!token) {
+    if (!token && document.querySelector('.cf-turnstile')) {
       compose.showError('Espera un segundo a que termine la verificación de abajo y vuelve a intentarlo.');
       return;
     }

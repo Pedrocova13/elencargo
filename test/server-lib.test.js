@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { validateQuestionsBody, validateSectionBody } from '../functions/_lib/validate.js';
 import { ipKey, checkLimits, recordUsage } from '../functions/_lib/limits.js';
 import { signPass, verifyPass } from '../functions/_lib/pass.js';
+import { serverSecret } from '../functions/_lib/secret.js';
 import { verifyTurnstile, json, resetAtUTC } from '../functions/_lib/http.js';
 
 const fakeKV = () => {
@@ -97,4 +98,12 @@ test('json responses are not cached', async () => {
 
 test('resetAtUTC is the next UTC midnight', () => {
   assert.equal(resetAtUTC('2026-12-31'), '2027-01-01T00:00:00.000Z');
+});
+
+test('serverSecret is generated once on the server and reused from KV', async () => {
+  const m = new Map();
+  const kv = { get: async (k) => m.get(k) ?? null, put: async (k, v) => void m.set(k, v) };
+  const a = await serverSecret(kv);
+  assert.match(a, /^[0-9a-f]{64}$/);
+  assert.equal(await serverSecret(kv), a);
 });

@@ -11,7 +11,8 @@ export async function onRequestPost(context) {
   const { env } = context;
   const g = await guard(context, validateQuestionsBody);
   if (g.res) return g.res;
-  if (!(await verifyTurnstile(env.TURNSTILE_SECRET, g.value.turnstile, g.ip))) {
+  // Turnstile es opcional: sin TURNSTILE_SECRET quedan solo los topes por persona y por día.
+  if (env.TURNSTILE_SECRET && !(await verifyTurnstile(env.TURNSTILE_SECRET, g.value.turnstile, g.ip))) {
     return json({ code: 'turnstile', error: 'No pudimos confirmar que eres una persona. Recarga la página e intenta de nuevo.' }, 403);
   }
   const limited = await g.limited();
@@ -19,7 +20,7 @@ export async function onRequestPost(context) {
   try {
     const { text, neurons } = await runModel(env, buildQuestionsMessages(g.value));
     context.waitUntil(g.record(neurons));
-    return json({ ...parseQuestions(text), pass: await signPass(env.TURNSTILE_SECRET) });
+    return json({ ...parseQuestions(text), pass: await signPass(g.secret) });
   } catch (e) {
     const code = aiErrorCode(e);
     return code === 'cupo_global'

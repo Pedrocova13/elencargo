@@ -10,7 +10,7 @@ export async function onRequestPost(context) {
   const { env } = context;
   const g = await guard(context, validateSectionBody);
   if (g.res) return g.res;
-  if (!(await verifyPass(env.TURNSTILE_SECRET, g.value.pass))) {
+  if (!(await verifyPass(g.secret, g.value.pass))) {
     return json({ code: 'pase', error: 'La sesión venció. Vuelve a empezar el pedido.' }, 401);
   }
   const limited = await g.limited();

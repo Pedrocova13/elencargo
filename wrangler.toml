@@ -8,7 +8,7 @@ binding = "AI"
 
 [[kv_namespaces]]
 binding = "LIMITS"
-id = "00000000000000000000000000000000" # se reemplaza por el id real al publicar
+id = "5be2f20de2784c74bc7447bd5f432edd"
 
 [vars]
 DAILY_NEURON_CAP = "9000"

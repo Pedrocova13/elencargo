@@ -26,3 +26,19 @@ test('build falls back to the public Turnstile test sitekey', async () => {
   const html = await readFile('dist/index.html', 'utf8');
   assert.ok(html.includes('1x00000000000000000000AA'));
 });
+
+test('build with NO_TURNSTILE removes the Turnstile script and widget', async () => {
+  process.env.NO_TURNSTILE = '1';
+  await build();
+  delete process.env.NO_TURNSTILE;
+  const html = await readFile('dist/index.html', 'utf8');
+  assert.ok(!html.includes('challenges.cloudflare.com'));
+  assert.ok(!html.includes('cf-turnstile'));
+});
+
+test('build with NO_TURNSTILE drops the Turnstile paragraph from the privacy page', async () => {
+  process.env.NO_TURNSTILE = '1';
+  await build();
+  delete process.env.NO_TURNSTILE;
+  assert.ok(!(await readFile('dist/privacidad.html', 'utf8')).includes('Turnstile'));
+});

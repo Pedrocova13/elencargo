@@ -15,6 +15,9 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      # Sin token, el workflow solo prueba y arma; se publica a mano con wrangler.
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,7 +28,9 @@ jobs:
       - run: npm run build
         env:
           TURNSTILE_SITEKEY: ${{ vars.TURNSTILE_SITEKEY }}
-      - uses: cloudflare/wrangler-action@v3
+          NO_TURNSTILE: ${{ vars.TURNSTILE_SITEKEY == '' && '1' || '' }}
+      - if: env.HAS_TOKEN == 'true'
+        uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

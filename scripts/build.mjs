@@ -14,7 +14,14 @@ export async function build() {
   const key = process.env.TURNSTILE_SITEKEY || TEST_SITEKEY;
   for (const f of ['index.html', 'privacidad.html']) {
     if (!(await exists(`dist/${f}`))) continue;
-    const html = await readFile(`dist/${f}`, 'utf8');
+    let html = await readFile(`dist/${f}`, 'utf8');
+    // NO_TURNSTILE=1: sin widget. Se quitan el script, la caja y su texto en privacidad; el servidor no lo exige si no tiene la llave secreta.
+    if (process.env.NO_TURNSTILE) {
+      html = html
+        .replace(/\s*<script src="https:\/\/challenges\.cloudflare\.com[^>]*><\/script>/, '')
+        .replace(/\s*<div class="cf-turnstile"[^>]*><\/div>/, '')
+        .replace(/\s*<!-- turnstile -->[\s\S]*?<!-- \/turnstile -->/, '');
+    }
     await writeFile(`dist/${f}`, html.replaceAll('__TURNSTILE_SITEKEY__', key));
   }
 }

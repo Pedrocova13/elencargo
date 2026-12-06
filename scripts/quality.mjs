@@ -8,7 +8,7 @@ import { countWords } from '../src/lib/text.js';
 const BASE = process.argv[2] || 'http://127.0.0.1:8790';
 const ONLY = process.argv[3]; // opcional: correr un solo caso (deporte, colegio, …) para ahorrar cupo
 const TEST_TOKEN = 'XXXX.DUMMY.TOKEN.XXXX'; // la llave secreta de prueba de Turnstile acepta cualquier token
-const PAGES = 5;
+const PAGES = Number(process.env.PAGES) || 3; // largo por defecto de la app
 const TARGET = PAGES * 500;
 
 const CASES = [
